@@ -1,1 +1,0 @@
-A new product has been added!

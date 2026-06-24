@@ -6,7 +6,7 @@ use App\Models\Order;
 use App\Jobs\ProcessSalesInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
+use Exception;
 class SalesController extends Controller
 {
     // Step 1: Generate 1000 orders for testing
@@ -68,4 +68,37 @@ class SalesController extends Controller
 
         return "Parallel Processing Started! Check the Terminals for Total Time.";
     }
+    public function checkout()
+{
+    try {
+
+        //ايا عملية بعد هاد السطر منعتبرها عملية مؤقته بجوز تتم وبجوز لا Transaction
+        DB::beginTransaction();
+        $order = Order::create([
+            'user_id' => 1,
+            'total_price' => 1500,
+            'delivered' => false
+        ]);
+        DB::table('products')
+            ->where('id', 5)
+            //quantity
+            ->decrement('wrong_column_name', 1);
+
+
+        DB::commit();
+
+        return response()->json([
+            "message" => "Checkout completed successfully."
+        ]);
+
+    } catch (Exception $e) {
+
+        DB::rollBack();
+
+        return response()->json([
+            "error" => "The checkout process failed and all changes were rolled back.",
+            "reason" => $e->getMessage()
+        ], 500);
+    }
+}
 }

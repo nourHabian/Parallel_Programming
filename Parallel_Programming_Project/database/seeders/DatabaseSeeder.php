@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
@@ -19,12 +21,12 @@ class DatabaseSeeder extends Seeder
         $stores = Store::factory(100)->create();
 
         $batchSize = 1000;
-        $products = [];
+        $productData = [];
 
         foreach ($stores as $store) {
-            for ($i = 0; $i < 1000; $i++) {
+            for ($i = 0; $i < 100; $i++) {
 
-                $products[] = [
+                $productData[] = [
                     'name' => fake()->words(3, true),
                     'quantity' => fake()->numberBetween(10, 100),
                     'price' => fake()->randomFloat(2, 5, 500),
@@ -33,17 +35,50 @@ class DatabaseSeeder extends Seeder
                     'updated_at' => now(),
                 ];
 
-                if (count($products) >= $batchSize) {
-                    DB::table('products')->insert($products);
-                    $products = [];
+                if (count($productData) >= $batchSize) {
+                    DB::table('products')->insert($productData);
+                    $productData = [];
                 }
             }
         }
 
-        if (!empty($products)) {
-            DB::table('products')->insert($products);
+        if (!empty($productData)) {
+            DB::table('products')->insert($productData);
         }
 
         User::factory(10)->create();
+
+        $users = User::all();
+        $products = Product::all();
+
+        for ($i = 0; $i < 500; $i++) {
+
+            $order = Order::create([
+                'user_id' => $users->random()->id,
+                'delivered' => fake()->boolean(80), // 80% delivered
+                'total_price' => 0, // we’ll calculate later
+            ]);
+
+            $itemsCount = rand(1, 5);
+            $total = 0;
+
+            for ($j = 0; $j < $itemsCount; $j++) {
+
+                $product = $products->random();
+                $qty = rand(1, 5);
+
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'quantity' => $qty,
+                ]);
+
+                $total += $product->price * $qty;
+            }
+
+            $order->update([
+                'total_price' => $total,
+            ]);
+        }
     }
 }

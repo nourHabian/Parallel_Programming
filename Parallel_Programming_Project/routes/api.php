@@ -15,8 +15,10 @@ Route::post('login', [UserController::class, 'login']);
 
 Route::get('/stores', [StoreController::class, 'index']);
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/top', [ProductController::class, 'top']);
 Route::get('/products/{id}', [ProductController::class, 'show']);
 Route::get('/stores/{storeId}/products', [ProductController::class, 'getByStore']);
+
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/cart', [CartController::class, 'index']);
@@ -28,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/checkout', [OrderController::class, 'checkout']);
     Route::post('/checkoutsafe', [OrderController::class, 'checkoutSafe']);
+    Route::post('/checkoutdistributed', [OrderController::class, 'checkoutDistributed']);
 });
 
 Route::post('/stores', [StoreController::class, 'store']);
@@ -41,10 +44,13 @@ Route::put('/products/{id}/quantity', [ProductController::class, 'updateQuantity
 // http://127.0.0.1:8000/api/seed
 // http://127.0.0.1:8000/api/sequential
 // http://127.0.0.1:8000/api/parallel
+// http://127.0.0.1:8000/api/checkout
+
+Route::get('/checkout', [SalesController::class, 'checkout']);
 
 Route::get('/seed', [SalesController::class, 'seedData']);
 Route::get('/sequential', [SalesController::class, 'runSequential']);
-Route::get('/parallel', [SalesController::class, 'runParallel']);
+Route::get('/parallel', action: [SalesController::class, 'runParallel']);
 
 Route::get('/test-aop', function (LoggedTestService $service) {
     return $service->hello();
